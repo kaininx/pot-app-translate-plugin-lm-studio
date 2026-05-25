@@ -1,0 +1,72 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Read plugin metadata
+        id: meta
+        run: |
+          PLUGIN_ID=$(jq -r '.id' info.json)
+          ICON=$(jq -r '.icon' info.json)
+          echo "PLUGIN_ID=$PLUGIN_ID" >> "$GITHUB_ENV"
+          echo "ICON=$ICON" >> "$GITHUB_ENV"
+          echo "Plugin ID : $PLUGIN_ID"
+          echo "Icon file : $ICON"
+
+      - name: Package potext
+        run: |
+          zip "$PLUGIN_ID.potext" info.json "$ICON" main.js
+          echo "Packaged files:"
+          unzip -l "$PLUGIN_ID.potext"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.PLUGIN_ID }}.potext
+          path: ${{ env.PLUGIN_ID }}.potext
+          if-no-files-found: error
+
+      - name: Generate release notes
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          LATEST_TAG=$(git tag --sort=-creatordate | head -n 1)
+          PREV_TAG=$(git tag --sort=-creatordate | head -n 2 | tail -n 1)
+          if [ -n "$PREV_TAG" ]; then
+            RANGE="$PREV_TAG..$LATEST_TAG"
+          else
+            RANGE="$LATEST_TAG"
+          fi
+          {
+            echo "## $LATEST_TAG"
+            echo
+            echo "**Full Changelog**: https://github.com/${{ github.repository }}/compare/$PREV_TAG...$LATEST_TAG"
+            echo
+            git log "$RANGE" --no-merges --pretty=format:'- %s (%an)'
+          } > RELEASE_NOTES.md
+          cat RELEASE_NOTES.md
+
+      - name: Create release and attach artifact
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          files: ${{ env.PLUGIN_ID }}.potext
+          body_path: RELEASE_NOTES.md
