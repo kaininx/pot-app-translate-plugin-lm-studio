@@ -1,0 +1,62 @@
+{
+  "id": "plugin.com.pot-app.lm_studio_translate",
+  "plugin_type": "translate",
+  "icon": "lm-studio.svg",
+  "display": "LM Studio",
+  "homepage": "https://github.com/kaininx/pot-app-translate-plugin-lm-studio",
+  "needs": [
+    {
+      "key": "model",
+      "display": "模型名称",
+      "type": "input"
+    },
+    {
+      "key": "serverHost",
+      "display": "服务器 IP（可选，留空默认 localhost）",
+      "type": "input"
+    },
+    {
+      "key": "serverPort",
+      "display": "服务端口（可选，留空默认 1234）",
+      "type": "input"
+    },
+    {
+      "key": "customPrompt",
+      "display": "自定义翻译 Prompt（可选，留空用内置）",
+      "type": "input"
+    }
+  ],
+  "language": {
+    "auto": "Auto",
+    "zh_cn": "Simplified Chinese",
+    "zh_tw": "Traditional Chinese",
+    "yue": "Cantonese",
+    "ja": "Japanese",
+    "en": "English",
+    "ko": "Korean",
+    "fr": "French",
+    "es": "Spanish",
+    "ru": "Russian",
+    "de": "German",
+    "it": "Italian",
+    "tr": "Turkish",
+    "pt_pt": "Portuguese",
+    "pt_br": "Brazilian Portuguese",
+    "vi": "Vietnamese",
+    "id": "Indonesian",
+    "th": "Thai",
+    "ms": "Malay",
+    "ar": "Arabic",
+    "hi": "Hindi",
+    "mn_mo": "Mongolian",
+    "mn_cy": "Mongolian(Cyrillic)",
+    "km": "Khmer",
+    "nb_no": "Norwegian Bokmal",
+    "nn_no": "Norwegian Nynorsk",
+    "fa": "Persian",
+    "sv": "Swedish",
+    "pl": "Polish",
+    "nl": "Dutch",
+    "uk": "Ukrainian"
+  }
+}
